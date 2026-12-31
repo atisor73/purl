@@ -1,0 +1,13 @@
+{
+  "name": "purl-offline-studio",
+  "version": "1.17.0",
+  "private": true,
+  "description": "Portable offline knitting chart editor",
+  "scripts": {
+    "test": "node tests/core.test.cjs && node tests/v12-core.test.cjs && node tests/folder.test.cjs",
+    "test:browser": "node tests/editor.test.cjs && node tests/browser.test.cjs && node tests/pdf.browser.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1"
+  }
+}

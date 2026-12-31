@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Purl — Offline knitting studio</title><style>/* STYLES */</style></head><body>
+<header class="topbar">
+ <a class="brand" href="#" aria-label="Purl help" id="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10q14 3 22 20M5 17q12 1 22 17M5 24q8 0 15 12M14 5q-3 8-3 12M22 4q-5 8-6 15M29 7q-7 8-9 17M35 15q-9 8-9 16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Purl</span><small>OFFLINE</small></a>
+ <div class="project-head"><input id="projectTitle" aria-label="Chart name" maxlength="120" value="Nordic afternoon"><span id="saveState" class="save-state">● Saved on this device</span></div>
+ <div class="header-actions"><button id="libraryBtn">My charts</button><button id="saveBtn">Save file</button><button class="primary" id="exportBtn">Export ↗</button></div>
+</header>
+<nav class="menubar" aria-label="Chart controls">
+ <div class="menu-group"><button id="sidebarToggle" title="Compact color strip" aria-label="Collapse sidebar to color strip" aria-expanded="true">◧</button><button id="editMenuBtn" aria-haspopup="menu" aria-expanded="false">Edit <span>⌄</span></button><button id="insertMenuBtn" aria-haspopup="menu" aria-expanded="false">Insert <span>⌄</span></button><span class="divider"></span><button id="undoBtn" title="Undo (⌘/Ctrl Z)" aria-label="Undo">↶</button><button id="redoBtn" title="Redo (⌘/Ctrl Shift Z)" aria-label="Redo">↷</button></div>
+ <div class="toolstrip" role="toolbar" aria-label="Drawing tools" id="tools"></div>
+ <div id="lineOptions" class="line-options" hidden><input id="lineColor" type="color" value="#243d32" aria-label="Line color" title="Line color"><select id="lineSnap" aria-label="Line snapping"><option value="corners" selected>Cell borders</option><option value="half">Center + edge</option><option value="centers">Cell centers</option></select><select id="lineWidth" aria-label="Line weight"><option value="3" selected>Medium</option><option value="5">Thick</option></select></div><div class="view-controls"><div class="zoom-group"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomLabel" title="Reset zoom">100%</button><button id="zoomIn" aria-label="Zoom in">＋</button><button id="fitBtn">Fit</button></div><button id="helpBtn" class="help-btn" aria-label="Help and keyboard shortcuts">?</button></div>
+</nav>
+<main class="app-layout">
+ <aside id="colorRail" class="color-rail" aria-label="Compact yarn color strip" hidden>
+  <button id="expandSidebar" class="rail-control" title="Restore sidebar" aria-label="Restore sidebar">›</button>
+  <div id="railColors" class="rail-colors"></div>
+  <button id="railAddColor" class="rail-control" title="Add yarn color" aria-label="Add yarn color">＋</button>
+ </aside>
+ <aside class="left-panel" id="sidebar">
+  <div class="panel-heading"><h2>Palette</h2><button id="addColorBtn" class="icon-btn" title="Add a yarn color" aria-label="Add a yarn color">＋</button></div>
+  <div class="tabs" role="tablist" aria-label="Palette type"><button class="active" id="colorTab" role="tab" aria-selected="true">Yarn colors</button><button id="symbolTab" role="tab" aria-selected="false">Stitch symbols</button></div>
+  <div id="colorPanel"><div id="palette" class="palette"></div><div class="palette-actions"><button id="paletteAddBtn" class="text-button">＋ Add color</button><button id="paletteManageBtn" class="text-button">Manage colors…</button></div></div>
+  <div id="symbolPanel" hidden><input id="symbolSearch" type="search" placeholder="Find a stitch…" aria-label="Search stitch symbols"><div id="symbolList" class="symbol-list"></div><button id="addSymbolBtn" class="text-button">＋ Custom stitch</button></div>
+  <div class="sidebar-options">
+   <details class="section layers-section" id="layersDetails"><summary>Layers <span id="layerCount">1</span></summary><div id="layers"></div><div class="layer-actions"><button id="addLayerBtn" aria-label="Add layer">＋</button><button id="layerUp" title="Move layer up">↑</button><button id="layerDown" title="Move layer down">↓</button><button id="renameLayer">Rename</button><button id="deleteLayer" title="Delete active layer">Delete</button></div></details>
+   <details class="section" id="displayDetails"><summary>Grid & display</summary><div class="field-row"><label for="gridEvery">Bold every (0 = none)</label><input id="gridEvery" type="number" min="0" max="100" value="0"></div><div class="field-row"><label for="gridColor">Grid color</label><input id="gridColor" type="color" value="#bac4b2"></div><div class="field-row"><label for="gridGap">Grid spacing</label><input id="gridGap" type="number" min="0.5" max="4" step="0.2" value="1.4"></div><label class="check-label"><input type="checkbox" id="showSymbols" checked> Stitch symbols</label><label class="check-label"><input type="checkbox" id="colorLabels"> Yarn codes in cells</label><label class="check-label"><input type="checkbox" id="showRepeats"> Repeat outlines</label><div class="field-row"><label for="numberStart">First row</label><input id="numberStart" type="number" min="0" max="99999" value="1"></div><div class="field-row"><label for="columnStart">First stitch</label><input id="columnStart" type="number" min="0" max="99999" value="1"></div><div class="field-row"><label for="knitMode">Worked</label><select id="knitMode"><option value="round">In the round</option><option value="flat">Flat</option></select></div><div class="field-row"><label for="firstSide">First side</label><select id="firstSide"><option value="RS">Right side</option><option value="WS">Wrong side</option></select></div></details>
+  </div>
+ </aside>
+ <section class="studio" aria-label="Chart workspace">
+  <div class="viewport" id="viewport"><div id="scroller" tabindex="0" aria-label="Knitting chart. Click or drag with Select. Arrow keys move the selection; Shift plus arrow keys expand it. Right-click for actions."><div id="space"></div></div><canvas id="chartCanvas" aria-hidden="true"></canvas></div>
+  <div class="statusbar"><span id="cursorStatus">32 columns × 32 rows</span><span id="toolHint">Drag to draw · right-click for actions</span><span id="selectionStatus"></span></div>
+ </section>
+</main>
+<div id="popup" class="popup" role="menu" hidden></div>
+<input type="file" id="projectFile" accept=".purl,.json,application/json" hidden><input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+<dialog id="dialog"><div class="dialog-head"><h2 id="dialogTitle"></h2><button id="dialogClose" aria-label="Close dialog">×</button></div><div id="dialogBody"></div><div id="dialogFooter"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><div id="printArea"></div>
+<script>/* CORE */</script><script>/* PDF */</script><script>/* FOLDER */</script><script>/* STORAGE */</script><script>/* APP */</script>
+</body></html>
