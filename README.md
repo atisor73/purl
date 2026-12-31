@@ -2,6 +2,12 @@
 
 A self-contained, offline knitting chart editor focused on colorwork. Open the HTML file in a browser; there is no account, server, installation step, or network dependency.
 
+
+
+![](screenshot.png)
+
+
+
 ## Use it
 
 Open [Purl — Offline Knitting Studio.html](outputs/Purl%20%E2%80%94%20Offline%20Knitting%20Studio.html). For direct folder saving, use desktop Chrome or Edge.
