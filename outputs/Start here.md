@@ -34,13 +34,13 @@ The collapsed state is remembered in this browser. **Tab**, while the chart or a
 
 ## Drawing tools
 
-- **Pencil (D):** click or drag to draw using the selected yarn or symbol. Pencil and Eraser work throughout the chart, even when an area is selected.
-- **Eraser (E):** click or drag to clear cells on the active layer.
+- **Pencil (D):** click or drag to draw using the selected yarn or symbol. Arrow keys focus individual cells without drawing; Space or Enter applies the selected yarn or symbol to the focused cell. Pencil and Eraser work throughout the chart, even when an area is selected.
+- **Eraser (E):** click or drag to clear cells on the active layer. Arrow keys focus a cell; Space or Enter erases there, following the same line-first behavior as clicking the cell center.
 - **Line (L):** drag a colored line at cell centers, borders, or half-cell positions. It snaps horizontally, vertically, or at 45°. The color, snapping mode, and line weight appear beside the tool. Cell borders is first and selected by default. The two weights are Medium (3px at 100% zoom, the default) and Thick (5px). Existing charts retain their saved line widths.
 - **Select (S):** click a cell or drag to select an area; right-click inside the selection to open its action menu.
 - **Pan (P):** drag anywhere to move the chart, even when it fits on screen. **Fit** recenters it.
 
-Dragging outside the chart temporarily pans with any tool. You can also hold **Space** and drag, or use the middle mouse button. **Alt-click** picks the color and stitch under the pointer. The palette shows two square color swatches per row; the outlined swatch is selected. Hover to see the yarn name and hex color. Double-click a swatch to open its color picker directly. Drag the hue bar to choose a color family, then use the rectangle to choose saturation (left to right) and brightness (bottom to top). You can also enter a hex color. Arrow keys adjust the rectangle when it is focused; hold Shift for larger adjustments. Click Apply to commit. The + button and **Add color** beneath the palette both add a yarn.
+Dragging outside the chart temporarily pans with any tool. You can also hold **Space** and drag, or use the middle mouse button. With a keyboard-focused cell in Pencil or Eraser, tapping Space applies the tool when released. A Space-drag pans without painting or erasing. **Alt-click** picks the color and stitch under the pointer. The palette shows two square color swatches per row; the outlined swatch is selected. Hover to see the yarn name and hex color. Double-click a swatch to open its color picker directly. Drag the hue bar to choose a color family, then use the rectangle to choose saturation (left to right) and brightness (bottom to top). You can also enter a hex color. Arrow keys adjust the rectangle when it is focused; hold Shift for larger adjustments. Click Apply to commit. The + button and **Add color** beneath the palette both add a yarn.
 
 In **Add color** and the existing-color editor (double-click a swatch), small preset squares offer the six default colors plus teal `#8aa7a8`, burntorange `#ba6b51`, purple `#8b7090`, and sage green `#6a8363`. Hover over a square to see its name. Clicking it sets the color and name; you can still adjust the HSV picker or name before clicking **Add** for a new yarn or **Apply** for an existing yarn. Apply updates every stitch using that yarn. **Cancel** makes no changes, and **Undo** restores the previous palette. These are optional choices; new charts still start with the six default yarns.
 
@@ -54,7 +54,7 @@ The stitch palette includes left/right **purl cables** in 1/1, 2/1, 2/2, 3/1, 3/
 
 ## The selection menu
 
-With Select active, a single click or drag selects without opening a menu. Clicking a palette color fills the selected cells, in either palette layout and with any tool active. The fill preserves stitch symbols and lines, and Undo restores the previous colors. Press Escape to deselect when you only want to choose a drawing color. Keyboard color switching (Tab and Shift–Up/Down) chooses the drawing color without filling. Arrow keys move the selection one cell without moving any stitches. Hold Shift with an arrow to add one column on the left/right or one row above/below; repeated presses keep growing that side up to the chart edge. The view follows the selection when needed. Right-click a cell or inside the selected area to open its action menu. Clicking inside an existing selection preserves it, including when your pointer moves slightly during the click. The chart stays visible. Right-click works with any tool and never paints. Right-clicking inside an existing selection keeps the whole area selected; right-clicking a different cell selects that cell for the menu.
+With Select active, a single click or drag selects without opening a menu. Clicking a palette color fills the selected cells, in either palette layout and with any tool active. The fill preserves stitch symbols and lines, and Undo restores the previous colors. Press Escape to deselect when you only want to choose a drawing color. Keyboard color switching (Tab and Shift–Up/Down) chooses the drawing color without filling. Arrow keys move the selection one cell without moving any stitches. Hold Shift with an arrow to add one column on the left/right or one row above/below; repeated presses keep growing that side up to the chart edge. **⌘/Ctrl–Shift–Left/Right** selects every column of the rows touched by your selection. **⌘/Ctrl–Shift–Up/Down** selects every row of its columns. These shortcuts select complete rows/columns in either direction. The view follows the selection when needed. Right-click a cell or inside the selected area to open its action menu. Clicking inside an existing selection preserves it, including when your pointer moves slightly during the click. The chart stays visible. Right-click works with any tool and never paints. Right-clicking inside an existing selection keeps the whole area selected; right-clicking a different cell selects that cell for the menu.
 
 The menu contains **Copy, Paste, Cut, Fill with color, Invert colors, Mirror left/right, Rotate 90°, Repeat, Add rows/columns, Delete selected rows, and Delete selected columns**.
 
@@ -116,6 +116,10 @@ Without a folder, charts autosave in the browser and **Save file** downloads a s
 | Line | L |
 | Select tool | Escape, then S |
 | Move selection | Arrow keys with Select active |
+| Focus a drawing/erasing cell | Arrow keys with Pencil or Eraser active |
+| Apply Pencil / Eraser to the focused cell | Space or Enter |
+| Select whole rows | ⌘/Ctrl + Shift + Left or Right in Select |
+| Select whole columns | ⌘/Ctrl + Shift + Up or Down in Select |
 | Expand selection on one side | Shift + arrow keys with Select active |
 | Draw / select / erase / pan after Escape | Escape, then D / S / E / P |
 | Pick yarn and symbol | Alt-click |
@@ -136,4 +140,4 @@ Charts support up to 1,000 × 1,000 cells, 250 yarn colors, 200 stitch definitio
 
 Purl is an independent offline editor and does not import Stitch Fiddle’s private project format. Its readable source is embedded in the HTML file.
 
-Version 1.22 · December 2026
+Version 1.23 · December 2026
