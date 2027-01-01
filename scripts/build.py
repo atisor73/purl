@@ -17,3 +17,10 @@ target = root / 'outputs' / 'Purl — Offline Knitting Studio.html'
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(html, encoding='utf-8')
 print(f'Built {target.name} ({target.stat().st_size:,} bytes)')
+
+# GitHub Pages can publish this folder directly, with no server or build workflow.
+pages = root / 'docs'
+pages.mkdir(parents=True, exist_ok=True)
+(pages / 'index.html').write_text(html, encoding='utf-8')
+(pages / '.nojekyll').touch()
+print('Updated docs/index.html for GitHub Pages')

@@ -35,17 +35,20 @@ const PurlCore = (() => {
     MIRRORS[id]=`pc${knit}${purl}${left?'b':'f'}`;
   }
   SYMBOLS.splice(SYMBOLS.length-2,0,...PURL_CABLES);
-  function purlCable(s){const m=/^pc([1-3])([1-3])([fb])$/.exec(s.id);return m&&s.width===Number(m[1])+Number(m[2])?{knit:Number(m[1]),purl:Number(m[2]),left:m[3]==='f'}:null;}
+  const renderId=s=>s.renderAs||s.id;
+  const mirrorId=s=>s.mirror||MIRRORS[renderId(s)];
+  function purlCable(s){const m=/^pc([1-3])([1-3])([fb])$/.exec(renderId(s));return m&&s.width===Number(m[1])+Number(m[2])?{knit:Number(m[1]),purl:Number(m[2]),left:m[3]==='f'}:null;}
   function addPurlCables(doc){
     // Add complete mirror pairs to older charts; never replace customized definitions.
     for(let i=0;i<PURL_CABLES.length;i+=2){const missing=PURL_CABLES.slice(i,i+2).filter(s=>!doc.symbols.some(v=>v.id===s.id));if(doc.symbols.length+missing.length<=200)doc.symbols.push(...clone(missing));}
     return doc;
   }
+  const DEFAULT_PALETTE = [{id:0,name:'cream',code:'A',hex:'#ececeb',yarn:''},{id:1,name:'darkbrown',code:'B',hex:'#453e38',yarn:''},{id:2,name:'red',code:'C',hex:'#b03811',yarn:''},{id:3,name:'lightblue',code:'D',hex:'#cbd2dd',yarn:''},{id:4,name:'pink',code:'E',hex:'#ddc2be',yarn:''},{id:5,name:'navy',code:'F',hex:'#2a343b',yarn:''}];
   function createDoc(w=32,h=32,name='Untitled chart') {
     return {format:'purl-chart',version:VERSION,id:uid(),name,w,h,updated:new Date().toISOString(),
-      palette:[{id:0,name:'Oat milk',code:'A',hex:'#f6f1e5',yarn:''},{id:1,name:'Pine forest',code:'B',hex:'#355c49',yarn:''},{id:2,name:'Terracotta',code:'C',hex:'#ba6b51',yarn:''},{id:3,name:'Golden oat',code:'D',hex:'#cea65d',yarn:''},{id:4,name:'Dusky rose',code:'E',hex:'#c6a5a0',yarn:''},{id:5,name:'Midnight',code:'F',hex:'#34434e',yarn:''}],
+      palette:clone(DEFAULT_PALETTE),
       symbols:clone(SYMBOLS),layers:[{id:uid(),name:'Main chart',visible:true,locked:false,cells:{}}],activeLayer:0,repeats:[],lines:[],notes:'',
-      settings:{mode:'round',firstSide:'RS',rowStart:1,colStart:1,gaugeSts:22,gaugeRows:30,gaugeView:false,boldEvery:0,gridStyle:'gutter-v1',gridColor:'#bac4b2',gridGap:1.4,showSymbols:true,colorLabels:false,showRepeats:false},
+      settings:{mode:'round',firstSide:'RS',rowStart:1,colStart:1,gaugeSts:22,gaugeRows:30,gaugeView:false,boldEvery:0,gridStyle:'gutter-v1',gridColor:'#c4c4c4',gridGap:1.4,showSymbols:true,colorLabels:false,showRepeats:false},
       tracker:{enabled:false,row:0}};
   }
   const def = (doc,s) => doc.symbols.find(a=>a.id===s) || doc.symbols[0];
@@ -128,6 +131,46 @@ const PurlCore = (() => {
     for(const k of Object.keys(clip.cells)){const [a,b]=k.split(',').map(Number),v=clip.cells[k],d=def(doc,v.s);if(!inside(doc,x+a,y+b))continue;if(d.width>1 && (x+a-(v.o||0)<0 || x+a-(v.o||0)+d.width>doc.w))continue;layer.cells[key(x+a,y+b)]=clone(v);}
     for(const l of clip.lines||[])addLine(doc,{...l,x1:l.x1+x,y1:l.y1+y,x2:l.x2+x,y2:l.y2+y});
   }
+  function copyRegion(doc,r){
+    const clip=region(doc,r),colors=new Set(),symbols=new Set();
+    for(const v of Object.values(clip.cells)){colors.add(v.c);symbols.add(v.s);}
+    for(const id of symbols){const pair=doc.symbols.find(s=>s.id===mirrorId(def(doc,id)));if(pair&&mirrorId(pair)===id)symbols.add(pair.id);}
+    return {...clip,sourceId:doc.id,palette:clone(doc.palette.filter(p=>colors.has(p.id))),symbols:clone(doc.symbols.filter(s=>symbols.has(s.id)))};
+  }
+  function pasteRegion(doc,clip,x,y){
+    const layer=doc.layers[doc.activeLayer];if(layer.locked||!layer.visible)return;
+    if(!clip.palette||!clip.symbols||clip.sourceId===doc.id){stamp(doc,clip,x,y);return;}
+    const sourceSymbols=new Map(clip.symbols.map(s=>[s.id,s])),sourceColors=new Map(clip.palette.map(p=>[p.id,p]));
+    const entries=Object.entries(clip.cells).filter(([k,v])=>{const [a,b]=k.split(',').map(Number),s=sourceSymbols.get(v.s);return s&&inside(doc,x+a,y+b)&&(s.width===1||(x+a-(v.o||0)>=0&&x+a-(v.o||0)+s.width<=doc.w));});
+    const colors=new Set(entries.map(([,v])=>v.c)),used=new Set(entries.map(([,v])=>v.s)),palette=clone(doc.palette),symbols=clone(doc.symbols),colorMap=new Map(),symbolMap=new Map();
+    for(const id of colors){
+      const source=sourceColors.get(id);if(!source)throw Error('The copied yarn definition is missing. Copy the selection again.');
+      let target=palette.find(p=>p.hex.toLowerCase()===source.hex.toLowerCase()&&p.name===source.name&&p.yarn===source.yarn)||palette.find(p=>p.hex.toLowerCase()===source.hex.toLowerCase());
+      if(!target){let next=1;while(palette.some(p=>p.id===next))next++;let code=source.code,n=1;while(!code||palette.some(p=>p.code===code))code='Y'+n++;target={...source,id:next,code};palette.push(target);}
+      colorMap.set(id,target.id);
+    }
+    const same=(a,b)=>renderId(a)===renderId(b)&&['name','glyph','rs','ws','used','made','width','group'].every(k=>a[k]===b[k]);
+    const add=s=>{const id=symbols.some(v=>v.id===s.id)?'pasted-'+uid():s.id,next={...clone(s),id,renderAs:renderId(s)};delete next.mirror;symbols.push(next);return next;};
+    for(const id of used){
+      if(symbolMap.has(id))continue;
+      const source=sourceSymbols.get(id);
+      if(id==='k'||id==='ns'){symbolMap.set(id,id);continue;}
+      const pair=sourceSymbols.get(mirrorId(source)),paired=pair&&mirrorId(pair)===id&&pair.width===source.width;
+      if(paired){
+        let target,other;
+        for(const candidate of symbols.filter(s=>same(s,source))){const partner=symbols.find(s=>s.id===mirrorId(candidate));if(partner&&same(partner,pair)&&mirrorId(partner)===candidate.id){target=candidate;other=partner;break;}}
+        if(!target){target=add(source);other=add(pair);target.mirror=other.id;other.mirror=target.id;}
+        symbolMap.set(id,target.id);symbolMap.set(pair.id,other.id);
+      }else{const target=symbols.find(s=>same(s,source))||add(source);symbolMap.set(id,target.id);}
+    }
+    if(palette.length>250)throw Error('Pasting would exceed 250 yarn colors. Merge some destination colors first.');
+    if(symbols.length>200)throw Error('Pasting would exceed 200 stitch definitions. Use a chart with room for these symbols.');
+    // Check all lines before committing palettes or cells, so a failed paste changes nothing.
+    const lineDoc={...doc,lines:clone(doc.lines||[])};
+    for(const l of clip.lines||[])addLine(lineDoc,{...l,x1:l.x1+x,y1:l.y1+y,x2:l.x2+x,y2:l.y2+y});
+    const cells=Object.fromEntries(entries.map(([k,v])=>[k,{...v,c:colorMap.get(v.c),s:symbolMap.get(v.s)}]));
+    doc.palette=palette;doc.symbols=symbols;stamp(doc,{...clip,cells,lines:[]},x,y);doc.lines=lineDoc.lines;
+  }
   function clearRegion(doc,r) {
     const layer=doc.layers[doc.activeLayer];if(layer.locked)return;
     for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){clearGroup(doc,layer,x,y);delete layer.cells[key(x,y)];}
@@ -135,7 +178,7 @@ const PurlCore = (() => {
   }
   function flip(doc,r,axis) {
     const clip=region(doc,r,false),out={w:clip.w,h:clip.h,cells:{}};
-    for(const [k,v] of Object.entries(clip.cells)){const [x,y]=k.split(',').map(Number),n=clone(v);if(axis==='x'){const mirrored=MIRRORS[n.s];if(mirrored&&doc.symbols.some(s=>s.id===mirrored&&s.width===def(doc,n.s).width))n.s=mirrored;if(def(doc,n.s).width>1)n.o=def(doc,n.s).width-1-(n.o||0);}out.cells[key(axis==='x'?clip.w-1-x:x,axis==='y'?clip.h-1-y:y)]=n;}
+    for(const [k,v] of Object.entries(clip.cells)){const [x,y]=k.split(',').map(Number),n=clone(v);if(axis==='x'){const mirrored=mirrorId(def(doc,n.s));if(mirrored&&doc.symbols.some(s=>s.id===mirrored&&s.width===def(doc,n.s).width))n.s=mirrored;if(def(doc,n.s).width>1)n.o=def(doc,n.s).width-1-(n.o||0);}out.cells[key(axis==='x'?clip.w-1-x:x,axis==='y'?clip.h-1-y:y)]=n;}
     out.lines=(clip.lines||[]).map(l=>({...l,x1:axis==='x'?clip.w-l.x1:l.x1,x2:axis==='x'?clip.w-l.x2:l.x2,y1:axis==='y'?clip.h-l.y1:l.y1,y2:axis==='y'?clip.h-l.y2:l.y2}));
     clearRegion(doc,r);stamp(doc,out,r.x,r.y);
   }
@@ -252,18 +295,19 @@ const PurlCore = (() => {
     const ids=new Set();d.palette=raw.palette.map((p,i)=>{if(!Number.isInteger(p.id)||p.id<0||ids.has(p.id)||!/^#[0-9a-f]{6}$/i.test(p.hex))bad('invalid color.');ids.add(p.id);return{id:p.id,name:String(p.name||`Yarn ${i+1}`).slice(0,100),code:String(p.code||String.fromCharCode(65+i)).slice(0,8),hex:p.hex,yarn:String(p.yarn||'').slice(0,500)};});
     if(!ids.has(0))bad('the background color is missing.');
     if(!Array.isArray(raw.symbols)||raw.symbols.length>200)bad('invalid stitch symbols.');
-    const syms=new Set();d.symbols=raw.symbols.map(s=>{if(!s||typeof s.id!=='string'||s.id.length>80||syms.has(s.id)||!Number.isInteger(s.width)||s.width<1||s.width>12||![s.used,s.made].every(n=>Number.isInteger(n)&&n>=0&&n<=99))bad('invalid stitch definition.');syms.add(s.id);return{id:s.id,name:String(s.name||s.id).slice(0,100),glyph:String(s.glyph||'').slice(0,6),rs:String(s.rs||'').slice(0,120),ws:String(s.ws||'').slice(0,120),used:s.used,made:s.made,width:s.width,group:String(s.group||'Custom').slice(0,30)};});
+    const syms=new Set();d.symbols=raw.symbols.map(s=>{if(!s||typeof s.id!=='string'||s.id.length>80||syms.has(s.id)||!Number.isInteger(s.width)||s.width<1||s.width>12||![s.used,s.made].every(n=>Number.isInteger(n)&&n>=0&&n<=99))bad('invalid stitch definition.');syms.add(s.id);return{id:s.id,name:String(s.name||s.id).slice(0,100),glyph:String(s.glyph||'').slice(0,6),rs:String(s.rs||'').slice(0,120),ws:String(s.ws||'').slice(0,120),used:s.used,made:s.made,width:s.width,group:String(s.group||'Custom').slice(0,30),...(typeof s.renderAs==='string'&&s.renderAs.length<=80?{renderAs:s.renderAs}:{}),...(typeof s.mirror==='string'&&s.mirror.length<=80?{mirror:s.mirror}:{})};});
+    for(const s of d.symbols)if(s.mirror){const pair=d.symbols.find(v=>v.id===s.mirror);if(!pair||pair.width!==s.width||mirrorId(pair)!==s.id)bad('invalid mirrored stitch pair.');}
     if(!syms.has('k')||!syms.has('ns')||d.symbols.find(s=>s.id==='k').width!==1||d.symbols.find(s=>s.id==='ns').width!==1)bad('basic stitch definitions are missing or invalid.');
     if(!Array.isArray(raw.layers)||!raw.layers.length||raw.layers.length>20)bad('use 1–20 layers.');
     let total=0;d.layers=raw.layers.map((l,i)=>{const out={id:uid(),name:String(l.name||`Layer ${i+1}`).slice(0,80),visible:l.visible!==false,locked:!!l.locked,cells:{}};if(!l.cells||typeof l.cells!=='object'||Array.isArray(l.cells))bad('invalid layer data.');for(const [k,v] of Object.entries(l.cells)){if(++total>2000000)bad('too many stored cells.');if(!/^\d{1,4},\d{1,4}$/.test(k))bad('invalid cell position.');const [x,y]=k.split(',').map(Number);if(!inside(d,x,y)||!v||!ids.has(v.c)||!syms.has(v.s))bad('invalid cell.');const width=def(d,v.s).width,o=v.o||0;if(!Number.isInteger(o)||o<0||o>=width||x-o<0||x-o+width>d.w)bad('invalid multi-stitch symbol.');out.cells[key(x,y)]={c:v.c,s:v.s,...(width>1?{o}:{})};}return out;});
     d.activeLayer=clamp(Number.isInteger(raw.activeLayer)?raw.activeLayer:0,0,d.layers.length-1);
-    const s=raw.settings||{};d.settings={mode:s.mode==='flat'?'flat':'round',firstSide:s.firstSide==='WS'?'WS':'RS',rowStart:clamp(Math.round(Number(s.rowStart)||0),0,99999),colStart:clamp(Math.round(Number(s.colStart)||0),0,99999),gaugeSts:clamp(Number(s.gaugeSts)||22,1,200),gaugeRows:clamp(Number(s.gaugeRows)||30,1,300),gaugeView:!!s.gaugeView,boldEvery:s.gridStyle==='gutter-v1'?clamp(Math.round(Number(s.boldEvery)||0),0,100):0,gridStyle:'gutter-v1',gridColor:/^#[a-f0-9]{6}$/i.test(s.gridColor)?s.gridColor:'#bac4b2',gridGap:clamp(Number(s.gridGap)||1.4,.5,4),showSymbols:s.showSymbols!==false,colorLabels:!!s.colorLabels,showRepeats:!!s.showRepeats};
+    const s=raw.settings||{};d.settings={mode:s.mode==='flat'?'flat':'round',firstSide:s.firstSide==='WS'?'WS':'RS',rowStart:clamp(Math.round(Number(s.rowStart)||0),0,99999),colStart:clamp(Math.round(Number(s.colStart)||0),0,99999),gaugeSts:clamp(Number(s.gaugeSts)||22,1,200),gaugeRows:clamp(Number(s.gaugeRows)||30,1,300),gaugeView:!!s.gaugeView,boldEvery:s.gridStyle==='gutter-v1'?clamp(Math.round(Number(s.boldEvery)||0),0,100):0,gridStyle:'gutter-v1',gridColor:/^#[a-f0-9]{6}$/i.test(s.gridColor)?s.gridColor:'#c4c4c4',gridGap:clamp(Number(s.gridGap)||1.4,.5,4),showSymbols:s.showSymbols!==false,colorLabels:!!s.colorLabels,showRepeats:!!s.showRepeats};
     d.repeats=[];if(Array.isArray(raw.repeats))for(const r of raw.repeats.slice(0,100)){if(![r.x,r.y,r.w,r.h,r.count].every(Number.isInteger)||r.w<1||r.h<1||r.x<0||r.y<0||r.x+r.w>d.w||r.y+r.h>d.h||r.count<1||r.count>99)bad('invalid repeat.');if(d.repeats.some(q=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y))bad('overlapping repeat boxes.');d.repeats.push({id:uid(),name:String(r.name||'Repeat').slice(0,80),x:r.x,y:r.y,w:r.w,h:r.h,count:r.count,color:/^#[a-f0-9]{6}$/i.test(r.color)?r.color:'#bb7354'});}
     if(raw.lines!==undefined&&(!Array.isArray(raw.lines)||raw.lines.length>20000))bad('invalid line annotations.');
     d.lines=(raw.lines||[]).map(l=>{if(!l||![l.x1,l.y1,l.x2,l.y2,l.width].every(Number.isFinite)||l.x1<0||l.x1>d.w||l.x2<0||l.x2>d.w||l.y1<0||l.y1>d.h||l.y2<0||l.y2>d.h||!/^#[a-f0-9]{6}$/i.test(l.color)||l.width<.5||l.width>8||Math.hypot(l.x2-l.x1,l.y2-l.y1)<1e-9)bad('invalid chart line.');return{id:uid(),x1:l.x1,y1:l.y1,x2:l.x2,y2:l.y2,color:l.color,width:l.width};});
     d.notes=String(raw.notes||'').slice(0,100000);d.tracker={enabled:!!raw.tracker?.enabled,row:clamp(Math.round(Number(raw.tracker?.row)||0),0,d.h-1)};
     d.updated=typeof raw.updated==='string'?raw.updated:new Date().toISOString();return addPurlCables(d);
   }
-  return {VERSION,MAX_SIZE,clone,key,clamp,uid,blank,SYMBOLS,MIRRORS,PURL_CABLES,purlCable,addPurlCables,createDoc,def,color,colorUsage,removeColor,clipLine,addLine,eraseLine,inside,cell,paint,line,rect,whole,flood,region,stamp,clearRegion,flip,invertColors,rotate,resize,crop,splice,rowSide,rowEntries,stats,instructions,colorCounts,sample,validate};
+  return {VERSION,MAX_SIZE,clone,key,clamp,uid,blank,DEFAULT_PALETTE,SYMBOLS,MIRRORS,PURL_CABLES,renderId,mirrorId,purlCable,addPurlCables,createDoc,def,color,colorUsage,removeColor,clipLine,addLine,eraseLine,inside,cell,paint,line,rect,whole,flood,region,stamp,copyRegion,pasteRegion,clearRegion,flip,invertColors,rotate,resize,crop,splice,rowSide,rowEntries,stats,instructions,colorCounts,sample,validate};
 })();
 if(typeof module!=='undefined')module.exports=PurlCore;

@@ -15,7 +15,7 @@ const PurlFolder = (() => {
       this.issues = [];
       this.tail = Promise.resolve();
     }
-    serialize(value) { return JSON.stringify(value, null, 2); }
+    serialize(value) { return JSON.stringify(value); }
     isSaved(value) { return this.entries.get(value.id)?.snapshot === this.serialize(value); }
     needsRename(value) {
       const name=this.entries.get(value.id)?.name,base=stableName(value.name);

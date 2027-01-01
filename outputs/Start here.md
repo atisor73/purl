@@ -34,29 +34,32 @@ The collapsed state is remembered in this browser. **Tab**, while the chart or a
 
 ## Drawing tools
 
-- **Pencil (B):** click or drag to draw using the selected yarn or symbol. Pencil and Eraser work throughout the chart, even when an area is selected.
+- **Pencil (D):** click or drag to draw using the selected yarn or symbol. Pencil and Eraser work throughout the chart, even when an area is selected.
 - **Eraser (E):** click or drag to clear cells on the active layer.
 - **Line (L):** drag a colored line at cell centers, borders, or half-cell positions. It snaps horizontally, vertically, or at 45°. The color, snapping mode, and line weight appear beside the tool. Cell borders is first and selected by default. The two weights are Medium (3px at 100% zoom, the default) and Thick (5px). Existing charts retain their saved line widths.
-- **Select (M):** click a cell or drag to select an area; right-click inside the selection to open its action menu.
-- **Pan (H):** drag anywhere to move the chart, even when it fits on screen. **Fit** recenters it.
+- **Select (S):** click a cell or drag to select an area; right-click inside the selection to open its action menu.
+- **Pan (P):** drag anywhere to move the chart, even when it fits on screen. **Fit** recenters it.
 
 Dragging outside the chart temporarily pans with any tool. You can also hold **Space** and drag, or use the middle mouse button. **Alt-click** picks the color and stitch under the pointer. The palette shows two square color swatches per row; the outlined swatch is selected. Hover to see the yarn name and hex color. Double-click a swatch to open its color picker directly. Drag the hue bar to choose a color family, then use the rectangle to choose saturation (left to right) and brightness (bottom to top). You can also enter a hex color. Arrow keys adjust the rectangle when it is focused; hold Shift for larger adjustments. Click Apply to commit. The + button and **Add color** beneath the palette both add a yarn.
+
+In **Add color** and the existing-color editor (double-click a swatch), small preset squares offer the six default colors plus teal `#8aa7a8`, burntorange `#ba6b51`, purple `#8b7090`, and sage green `#6a8363`. Hover over a square to see its name. Clicking it sets the color and name; you can still adjust the HSV picker or name before clicking **Add** for a new yarn or **Apply** for an existing yarn. Apply updates every stitch using that yarn. **Cancel** makes no changes, and **Undo** restores the previous palette. These are optional choices; new charts still start with the six default yarns.
 
 The **Yarn colors** tab paints colors; the **Stitch symbols** tab paints symbols while keeping each cell’s color. No separate brush settings are needed.
 
 Right-click a swatch in either palette layout and choose **Delete color…**, then click a replacement color square under **Merge into** (the outlined square is selected) and click **Merge & delete**. The choice appears even for unused colors. All stitches using that yarn, including on hidden layers, move to the chosen color. Delete is also available in the color editor and palette manager. Background colors can be merged too. Undo restores a deleted color and its stitches. “Change color” updates the appearance of the same yarn everywhere; deleting/merging consolidates two yarns into one.
 
-Zoom buttons and +/− adjust by 6% per step. Trackpad/pinch zoom responds proportionally to the gesture, with a limit on each event to prevent sudden jumps. In Pencil mode, Shift–Up/Down steps through palette colors and stops at the first/last swatch.
+Zoom buttons and +/− adjust by 12% per step, between the original 18% and the gentler 6% version. Trackpad/pinch zoom responds proportionally to the gesture, with a limit on each event to prevent sudden jumps. In Pencil mode, Shift–Up/Down steps through palette colors and stops at the first/last swatch.
 
 The stitch palette includes left/right **purl cables** in 1/1, 2/1, 2/2, 3/1, 3/2, and 3/3 sizes. The first count is the knit strand; the second is the purl strand. Dots mark the purl stitches. Search “purl cable” to see the variations. They occupy the correct number of cells, mirror in pairs, and keep their dots in PDF, PNG, and SVG exports.
 
 ## The selection menu
 
-With Select active, a single click or drag selects without opening a menu. Arrow keys move the selection one cell without moving any stitches. Hold Shift with an arrow to add one column on the left/right or one row above/below; repeated presses keep growing that side up to the chart edge. The view follows the selection when needed. Right-click a cell or inside the selected area to open its action menu. Clicking inside an existing selection preserves it, including when your pointer moves slightly during the click. The chart stays visible. Right-click works with any tool and never paints. Right-clicking inside an existing selection keeps the whole area selected; right-clicking a different cell selects that cell for the menu.
+With Select active, a single click or drag selects without opening a menu. Clicking a palette color fills the selected cells, in either palette layout and with any tool active. The fill preserves stitch symbols and lines, and Undo restores the previous colors. Press Escape to deselect when you only want to choose a drawing color. Keyboard color switching (Tab and Shift–Up/Down) chooses the drawing color without filling. Arrow keys move the selection one cell without moving any stitches. Hold Shift with an arrow to add one column on the left/right or one row above/below; repeated presses keep growing that side up to the chart edge. The view follows the selection when needed. Right-click a cell or inside the selected area to open its action menu. Clicking inside an existing selection preserves it, including when your pointer moves slightly during the click. The chart stays visible. Right-click works with any tool and never paints. Right-clicking inside an existing selection keeps the whole area selected; right-clicking a different cell selects that cell for the menu.
 
 The menu contains **Copy, Paste, Cut, Fill with color, Invert colors, Mirror left/right, Rotate 90°, Repeat, Add rows/columns, Delete selected rows, and Delete selected columns**.
 
 - Copy samples the visible selection. Cut clears it from the active layer. Paste aligns the copied motif’s **top-left cell** with the selected cell, or the top-left cell of a selected area. With Pencil active, click the destination cell and paste: the copied top-left lands on that cell. Right-click can select a destination without painting. Without a selection or a clicked destination, Paste starts at the chart’s top-left; Escape clears both. Content beyond the chart is clipped without shifting the anchor.
+- **Paste between charts:** copy your selection, open the destination through **My charts** in the same Purl tab, select its top-left destination cell, then paste (⌘/Ctrl+C and ⌘/Ctrl+V, or the selection menu). Colors, symbols, and lines are preserved; matching yarn colors are reused and missing ones are added. Creating or importing a chart also keeps the clipboard. Refreshing or closing Purl clears it, and separate tabs do not share it.
 - **Fill with color** opens a small grid of your palette colors. Click one to fill all selected cells on the active layer. It preserves stitch symbols and drawn lines, and can be undone in one step.
 - Invert swaps the two colors of a two-color motif. For multicolor selections, it pairs their colors from light to dark. A one-color selection swaps with the background; a background-only selection uses the active yarn.
 - Mirror flips the selection horizontally, including directional stitch symbols.
@@ -82,10 +85,12 @@ The selection stays on the original stitches after insertion. Without a selectio
 
 ## A quieter sidebar
 
+New charts use cream `#ececeb`, darkbrown `#453e38`, red `#b03811`, lightblue `#cbd2dd`, pink `#ddc2be`, and navy `#2a343b`. Their grid starts at RGB (196, 196, 196), or `#c4c4c4`. Existing charts retain their saved colors.
+
 The left panel contains yarn colors and stitch symbols. At its bottom are two collapsible sections:
 
 - **Layers:** add, show/hide, lock, reorder, rename, and delete layers.
-- **Grid & display:** grid color, gutter width, optional bold-line spacing, stitch symbols, yarn labels, repeat outlines, numbering, and flat/round knitting. Colored fills stop inside each cell, so the gaps stay visible between identical colors. Uniform lines are the default; set the bold interval to 0 for no emphasis. Older charts adopt this default when first opened in this version.
+- **Grid & display:** grid color, gutter width, optional bold-line spacing, stitch symbols, yarn labels, repeat outlines, numbering, and flat/round knitting. Colored fills stop inside each cell, so the gaps stay visible between identical colors. Click the grid color swatch for the same hue bar and saturation/brightness rectangle used for yarn colors. Apply commits the change, Cancel discards it, and Undo restores the previous color. Uniform lines are the default; set the bold interval to 0 for no emphasis. Older charts adopt this default when first opened in this version.
 
 There is no right sidebar, gauge panel, knit-along tracker, written-pattern feature, or chart-check feature in this simplified interface. Settings from older files remain stored for compatibility.
 
@@ -101,21 +106,22 @@ With a connected folder, **My charts** reads the `.purl` files in that folder. *
 
 At launch, Purl shows its browser recovery copy first, then loads the folder version when access is available. If access needs reconnecting, you keep working from the browser recovery copy. **My charts → Reconnect** restores folder access; pending recovery edits are preserved separately if a folder version already exists.
 
-Without a folder, charts autosave in the browser and **Save file** downloads a separate editable `.purl` backup. A downloaded backup is not automatically read or updated. **Insert → Open chart file** imports a new local copy; use **My charts** to reopen an existing folder chart. The older “Export editable .purl” option was another backup download; it is no longer in Export.
+Without a folder, charts autosave in the browser and **Save file** downloads a separate editable `.purl` backup. A downloaded backup is not automatically read or updated. **Insert → Open chart file** imports a new local copy; use **My charts** to reopen an existing folder chart. **Export → Editable .purl file** downloads a full-chart backup, including all layers, symbols, and settings. It ignores the selected-area checkbox and does not change which folder file autosave updates.
 
 ## Shortcuts
 
 | Action | Shortcut |
 | --- | --- |
-| Pencil / eraser / line / select | B / E / L / M |
+| Draw / select / erase / pan | D / S / E / P |
+| Line | L |
 | Select tool | Escape, then S |
 | Move selection | Arrow keys with Select active |
 | Expand selection on one side | Shift + arrow keys with Select active |
-| Draw with Pencil | Escape, then D or P |
+| Draw / select / erase / pan after Escape | Escape, then D / S / E / P |
 | Pick yarn and symbol | Alt-click |
 | Switch to last-used color | Tab while the chart or palette is focused |
 | Previous / next palette color | Shift–Up / Shift–Down in Pencil mode |
-| Pan | H, or hold Space and drag |
+| Pan | P (or H), or hold Space and drag |
 | Copy / cut / paste | ⌘/Ctrl C / X / V |
 | Undo / redo | ⌘/Ctrl Z / ⌘/Ctrl Shift Z |
 | Select all | ⌘/Ctrl A |
@@ -124,10 +130,10 @@ Without a folder, charts autosave in the browser and **Save file** downloads a s
 | Save editable file | ⌘/Ctrl S |
 | Zoom / fit | + / − / 0 |
 
-For the Escape sequences, press the second key within two seconds. They clear the selection when switching tools, work after closing a cell menu, and do not run while typing. The original B/E/L/M shortcuts remain available.
+For the Escape sequences, press the second key within two seconds. They clear the selection when switching tools, work after closing a cell menu, and do not run while typing. The B/M/H aliases remain available. D/S/E/P work without Escape as well.
 
 Charts support up to 1,000 × 1,000 cells, 250 yarn colors, 200 stitch definitions, and 20 layers, subject to your device and browser storage limits. Imported projects are limited to 60 MB. SVG and tiled printing are best for very large charts.
 
 Purl is an independent offline editor and does not import Stitch Fiddle’s private project format. Its readable source is embedded in the HTML file.
 
-Version 1.17 · December 2026
+Version 1.22 · December 2026
