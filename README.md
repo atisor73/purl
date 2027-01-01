@@ -19,3 +19,4 @@ A self-contained, offline knitting chart editor focused on colorwork. Open the H
 - Export options: PDF, PNG, CSV, .purl. By default, PDF fits A4 page with ¾ inch margins. Options to set page direction to rotate chart for better fit.
 - **My charts → Export entire collection** downloads a library backup.
 
+- If you make edits to code, run `python3 scripts/build.py` to re-build HTML and GitHub Pages
